@@ -56,7 +56,7 @@ export default function Home() {
             video="/projects/makeitshorts.mp4"
             autoPlay
             title="Make It Shorts"
-            href="https://makeitshorts.vercel.app/"
+            href="https://liamma.com/writing/makeitshorts"
             date="june '26"
             description="Turns any topic into an explainer short with animated characters, voiceover, and captions."
           />
