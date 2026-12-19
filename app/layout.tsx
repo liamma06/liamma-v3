@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
-import "katex/dist/katex.min.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
-  title: "liamma",
+  metadataBase: new URL("https://liamma.com"),
+  title: { default: "liamma", template: "%s | liamma" },
   description: "liamma",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Runs before first paint so the page never flashes the wrong theme
+const themeScript = `(() => {
+  let theme;
+  try { theme = localStorage.getItem("theme"); } catch {}
+  if (theme !== "light" && theme !== "dark")
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} h-full antialiased`}>
-      <body className="min-h-full font-[var(--font-geist-sans)]">
-        <ThemeProvider>
-          {children}
-          <ThemeToggle />
-        </ThemeProvider>
+    <html lang="en" className={`${GeistSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-full">
+        {children}
+        <ThemeToggle className="hidden md:block fixed top-15 right-30" />
         <Analytics />
       </body>
     </html>
