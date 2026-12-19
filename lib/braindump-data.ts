@@ -1,34 +1,23 @@
-export type ItemType = 'note' | 'image' | 'video';
-export type ItemSize = 'sm' | 'md' | 'lg' | 'wide' | 'tall';
-
 export interface BraindumpItem {
-  id: string;
-  type: ItemType;
-  content: string;
-  rotation?: number;
+  type: 'image' | 'video';
+  src: string;
+  width: number;
+  height: number;
   label?: string;
-  video?: string;
-  date?: string;
-  size?: ItemSize;
-  trimStart?: number; // seconds
-  trimEnd?: number;   // seconds
+  date?: string; // YYYY-MM
 }
 
-export interface YearData {
-  [year: string]: BraindumpItem[];
-}
-
-export const BRAINDUMP_YEARS = ['2026'] as const;
-export type BraindumpYear = typeof BRAINDUMP_YEARS[number];
-
-export const BRAINDUMP_DATA: YearData = {
+export const BRAINDUMP_DATA: Record<string, BraindumpItem[]> = {
   '2026': [
-    { id: '2026-v1', type: 'video', content: '/braindump/2026/flower.mp4',  },
-    { id: '2026-v2', type: 'video', content: '/braindump/2026/flowerLights.mp4', trimStart: 0, trimEnd: 14 },
-    { id: '2026-v3', type: 'video', content: '/braindump/2026/night.mp4', label: "japan in may",},
-    { id: '2026-v4', type: 'video', content: '/braindump/2026/sign.mp4' },
-    { id: '2026-v5', type: 'video', content: '/braindump/2026/taxi.mp4' },
-    { id: '2026-v6', type: 'video', content: '/braindump/2026/Foggy.MP4' },
-    { id: '2026-v7', type: 'video', content: '/braindump/2026/tree.MP4', label: "sister & tree" },
-  ]
+    { type: 'video', src: '/braindump/2026/flower.mp4', width: 640, height: 480 },
+    { type: 'video', src: '/braindump/2026/flowerLights.mp4', width: 640, height: 480 },
+    { type: 'video', src: '/braindump/2026/night.mp4', width: 480, height: 270, label: 'japan in may' },
+    { type: 'video', src: '/braindump/2026/sign.mp4', width: 640, height: 480 },
+    { type: 'video', src: '/braindump/2026/taxi.mp4', width: 640, height: 480 },
+    { type: 'video', src: '/braindump/2026/Foggy.MP4', width: 720, height: 406 },
+    { type: 'video', src: '/braindump/2026/tree.MP4', width: 720, height: 406, label: 'sister & tree' },
+  ],
 };
+
+// newest first
+export const BRAINDUMP_YEARS = Object.keys(BRAINDUMP_DATA).sort().reverse();

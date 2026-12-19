@@ -1,80 +1,30 @@
-"use client";
-
-import { useRef, useState, useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
+import { LazyVideo } from "./LazyVideo";
 
 interface ProjectCardProps {
-  image?: string;
-  video?: string;
-  autoPlay?: boolean;
+  /** Image or .mp4 under /public */
+  media: string;
   title: string;
   date: string;
   description: ReactNode;
-  href?: string;
+  href: string;
 }
 
-export function ProjectCard({ image, video, autoPlay = false, title, date, description, href }: ProjectCardProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hovered, setHovered] = useState(false);
-
-  useEffect(() => {
-    if (autoPlay && videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  }, [autoPlay]);
-
-  const handleMouseEnter = () => {
-    setHovered(true);
-    if (!autoPlay) videoRef.current?.play();
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    if (!autoPlay && videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-    }
-  };
-
-  const Wrapper = href ? "a" : "div";
-  const showVideo = autoPlay || hovered;
+export function ProjectCard({ media, title, date, description, href }: ProjectCardProps) {
+  const link = { href, target: "_blank", rel: "noopener noreferrer" };
 
   return (
     <div className="flex flex-col gap-2 transition-transform duration-200 ease-out hover:-translate-y-1">
-      <Wrapper
-        {...(href ? { href, target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="relative overflow-hidden rounded-sm aspect-[3/2] block bg-surface"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        {image && (
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className={`object-cover transition-opacity duration-300 ${showVideo && video ? "opacity-0" : "opacity-100"}`}
-          />
-        )}
-        {video && (
-          <video
-            ref={videoRef}
-            src={video}
-            muted
-            loop
-            playsInline
-            autoPlay={autoPlay}
-            preload="auto"
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${showVideo ? "opacity-100" : "opacity-0"}`}
-          />
-        )}
-      </Wrapper>
-      <div className="flex justify-between items-baseline mt-1">
-        {href ? (
-          <a href={href} target="_blank" rel="noopener noreferrer" className="wiggle-link text-sm font-medium text-foreground">{title}</a>
+      <a {...link} aria-label={title} className="relative overflow-hidden rounded-sm aspect-[3/2] block bg-surface">
+        {media.endsWith(".mp4") ? (
+          <LazyVideo src={media} className="absolute inset-0 w-full h-full object-cover" />
         ) : (
-          <span className="text-sm font-medium text-foreground">{title}</span>
+          <Image src={media} alt="" fill sizes="(max-width: 768px) 100vw, 24rem" className="object-cover" />
         )}
+      </a>
+      <div className="flex justify-between items-baseline mt-1">
+        <a {...link} className="wiggle-link text-sm font-medium text-foreground">{title}</a>
         <span className="text-xs text-subtle">{date}</span>
       </div>
       <p className="text-xs leading-relaxed text-muted">{description}</p>
