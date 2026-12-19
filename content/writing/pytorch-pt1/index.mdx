@@ -7,8 +7,6 @@ imagePosition: "center 35%"
 category: ai
 ---
 
-import { BlockMath } from '@/components/Math';
-
 I finished reading Build a Large Language Model (From Scratch) by Sebastian Raschka two months ago. 
 It taught me a lot about the foundations of what happens inside a LLM but I was curious what Pytorch exactly does. 
 
@@ -38,11 +36,7 @@ I always understood tensors as multi-dimensional arrays but for some reason thou
 Well in reality they are just stored as a 1D array in memory with almost a legend defining how to access the data within the multi-dimensional array. 
 Mainly the shape and stride. 
 
-<figure>
-  <img src="/writing/pytorch-pt1/strideandshape.jpg" alt="diagram of tensor stride and shape" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>me trying to figure it out</figcaption>
-</figure>
-
+<Figure src="/writing/pytorch-pt1/strideandshape.jpg" alt="diagram of tensor stride and shape" width="50%">me trying to figure it out</Figure>
 
 stride is the number of elements to skip in memory to get to the next element in a dimension. [i,j] -> i * stride[0] + j * stride[1] to get the index in the 1D array. Where the stride[0] is the number of elements to skip to get to the next row and stride[1] is the number of elements to skip to get to the next column.
 
@@ -57,10 +51,9 @@ Being new to C++ and overall no intuition it was all done very naively (will be 
 Add, subtract, and mul walk through index by index and apply the operation pretty straightforward.
 
 Matmul was a bit more complex. 
-<figure>
-  <img src="/writing/pytorch-pt1/matmul.jpg" alt="diagram of matrix multiplication" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>how i think of matrix mul. Important note the end shape!</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/matmul.jpg" alt="diagram of matrix multiplication" width="50%">how i think of matrix mul. Important note the end shape!</Figure>
+
 It was a triple-nested for loop computing dot product between rows and columns.
 
 ```c++
@@ -84,10 +77,8 @@ It is important to note that none of this is fast. No SIMD, no cache blocking, a
 
 I always understood gradient was a way to measure how much a change in input affects the output (in the case of LLM, output = loss). 
 But I never really understood how it was computed.
-<figure>
-  <img src="/writing/pytorch-pt1/autograd.jpg" alt="hand-drawn diagram of autograd" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>omg my hand writing is so messy</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/autograd.jpg" alt="hand-drawn diagram of autograd" width="50%">omg my hand writing is so messy</Figure>
 
 The core idea was that every tensor operation remembers how it was made so when we call backward() on the final tensor, using the chain rule, we compute the gradient of each tensor.
 
@@ -147,10 +138,7 @@ This is where I got confused: How does passing its own gradient into its grad_fn
 The answer is the grad_fn_ is defined to use the upstream gradient to compute the gradient for its INPUTS. 
 ex: initial upstream gradient is 1, so for add op the grad_fn_ will just copy the upstream gradient into its inputs. So by passing the upstream gradient down through each grad_fn_, every tensor ends up with the gradient it needs. 
 
-<figure>
-  <img src="/writing/pytorch-pt1/grad_fn_explained.jpg" alt="diagram explaining grad_fn" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>Hopefully this helps explain flow</figcaption>
-</figure>
+<Figure src="/writing/pytorch-pt1/grad_fn_explained.jpg" alt="diagram explaining grad_fn" width="50%">Hopefully this helps explain flow</Figure>
 
 Similar to the tensor operations, performance is not good. Every grad_fn_ is a simple for loop and single-threaded. Common theme for part 1. 
 
@@ -165,10 +153,9 @@ It's important to note the structure of each *module*:
 ## linear, activation, sequential
 
 **Linear** 
-<figure>
-  <img src="/writing/pytorch-pt1/linear.jpg" alt="diagram of a linear layer" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}></figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/linear.jpg" alt="diagram of a linear layer" width="50%" />
+
 Linear is a simple linear transformation of the input. 
 
 <BlockMath formula="y = xW + b" />
@@ -177,10 +164,9 @@ where the weights W and bias b are learnable parameters. They are initialized ra
 In the note above, it is good to note the shapes. Understanding the property of Matmul we know how to get he output shape given the input shape and the weight shape.
 
 **Activation Func**
-<figure>
-  <img src="/writing/pytorch-pt1/RELUGELU.jpg" alt="graph of ReLU and GELU activation functions" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}></figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/RELUGELU.jpg" alt="graph of ReLU and GELU activation functions" width="50%" />
+
 activation functions sit between layers (ex linear) and introduce non-linearity to the model. Think about if each layer is just linear transform and passed onto another linear transform, the whole model is **just** a linear transform. Leading to a model that cannot learn complex patterns. 
 The two ones implemented are ReLU and GELU. 
 
@@ -252,10 +238,7 @@ for (int epoch = 0; epoch < 1000; ++epoch){
 
 ```
 
-<figure>
-  <img src="/writing/pytorch-pt1/spiral.png" alt="classified spiral dataset after training" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>After training, a dense grid was made and passed each point into and ask to classify</figcaption>
-</figure>
+<Figure src="/writing/pytorch-pt1/spiral.png" alt="classified spiral dataset after training" width="50%">After training, a dense grid was made and passed each point into and ask to classify</Figure>
 
 The result gave us a nice spiral shape where each point was classified correctly and you can see the pattern between colours. The dots are the input with their target data we gave. Our model learned the complex pattern. 
 
@@ -280,28 +263,22 @@ Essentially attention is comparing each token to every other token in the sequen
 Each token is transformed into three vectors: Query, Key, and Value. 
 
 **Query**
-<figure>
-  <img src="/writing/pytorch-pt1/query.jpg" alt="diagram of how the query vector is computed" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>How Q is computed</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/query.jpg" alt="diagram of how the query vector is computed" width="50%">How Q is computed</Figure>
 
 The query vector is almost like a question for the current token, where the other tokens are the answers. Reminder that Wq is a learnable parameter that is updated during training. 
 
 **Key**
-<figure>
-  <img src="/writing/pytorch-pt1/key.jpg" alt="diagram of how the key vector is computed" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>Similar to how Q is computed</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/key.jpg" alt="diagram of how the key vector is computed" width="50%">Similar to how Q is computed</Figure>
 
 The key vector represents the information (answer to query) for the current token. Wk is also a learnable parameter that is updated during training.
 
 **How does Query and Key exactly connect?**
 
 We established there is a relationship. Here is how they impact the attention score. 
-<figure>
-  <img src="/writing/pytorch-pt1/keyandQuery.jpg" alt="diagram of the relationship between key and query" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>Rough idea of the relationship</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/keyandQuery.jpg" alt="diagram of the relationship between key and query" width="50%">Rough idea of the relationship</Figure>
 
 Every token's Query is compared to every other token's Key using dot product. This answers the question "how close does the Key answer the Query" because imagine 2 vectors, if they are pointing in the same direction the dot product is large meaning the Key is a good answer to the Query. If they are pointing in opposite directions the dot product is negative meaning the Key is a bad answer to the Query.
 
@@ -310,10 +287,8 @@ Future tokens are hidden so the model cannot cheat and look ahead ( -> current, 
 After the dot product is computed, softmax is applied to turn the scores into a probability distribution along each token. This is the attention weight for each token. The higher the weight, the more important that token is to the current token.
 
 **Value**
-<figure>
-  <img src="/writing/pytorch-pt1/value.jpg" alt="diagram of how the value vector is computed" style={{ width: "50%", borderRadius: 8, display: "block", margin: "0 auto"}} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>How value ties in</figcaption>
-</figure>
+
+<Figure src="/writing/pytorch-pt1/value.jpg" alt="diagram of how the value vector is computed" width="50%">How value ties in</Figure>
 
 Value is the actual information of the token. Where Wv is also a learnable parameter that is updated during training. 
 

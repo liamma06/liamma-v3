@@ -1,26 +1,26 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getNoteBySlug, getAllNotes, type NoteMetadata, type Heading } from '@/lib/writing';
+import 'katex/dist/katex.min.css';
+import { getNote, getAllNotes } from '@/lib/writing';
 import { MobileNav } from '@/components/MobileNav';
-import type { ComponentType } from 'react';
 
-export async function generateStaticParams() {
-  return getAllNotes().map((n: NoteMetadata) => ({ slug: n.slug }));
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false; // unknown slugs are a 404
+
+export function generateStaticParams() {
+  return getAllNotes().map(({ slug }) => ({ slug }));
 }
 
-export default async function NotePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const { frontmatter, contentHtml, headings, isMdx, isFolder } = await getNoteBySlug(slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { title, description, image } = getNote((await params).slug).note;
+  return { title, description, openGraph: { title, description, type: 'article', images: image } };
+}
 
-  let MdxContent: ComponentType | null = null;
-  if (isMdx) {
-    if (isFolder) {
-      const mod = await import(`@/content/writing/${slug}/index.mdx`);
-      MdxContent = mod.default;
-    } else {
-      const mod = await import(`@/content/writing/${slug}.mdx`);
-      MdxContent = mod.default;
-    }
-  }
+export default async function NotePage({ params }: Props) {
+  const { slug } = await params;
+  const { note, headings } = getNote(slug);
+  const { default: Content } = await import(`@/content/writing/${slug}/index.mdx`);
 
   return (
     <div className="min-h-screen">
@@ -43,7 +43,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
                 on this page
               </p>
               <ul className="flex flex-col gap-3">
-                {headings.map((h: Heading) => (
+                {headings.map((h) => (
                   <li key={h.id} style={{ paddingLeft: (h.level - 1) * 12 }}>
                     <a
                       href={`#${h.id}`}
@@ -67,15 +67,11 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
           className="flex-1 min-w-0 flex justify-center px-4 pt-16 pb-10 md:pt-10 lg:pr-[max(14rem,calc(50vw-24rem))]"
         >
           <article className="w-full min-w-0 max-w-2xl">
-            <h1 className="text-2xl md:text-3xl font-semibold leading-snug text-foreground">{frontmatter.title}</h1>
-            <p className="text-xs mt-1 mb-10 text-subtle">{frontmatter.date}</p>
-            {MdxContent ? (
-              <div className="prose-content">
-                <MdxContent />
-              </div>
-            ) : (
-              <div className="prose-content" dangerouslySetInnerHTML={{ __html: contentHtml! }} />
-            )}
+            <h1 className="text-2xl md:text-3xl font-semibold leading-snug text-foreground">{note.title}</h1>
+            <p className="text-xs mt-1 mb-10 text-subtle">{note.date}</p>
+            <div className="prose-content">
+              <Content />
+            </div>
           </article>
         </main>
       </div>

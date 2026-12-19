@@ -2,7 +2,6 @@ import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -10,8 +9,8 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [["remark-frontmatter"]],
-    rehypePlugins: [["rehype-highlight"]],
+    remarkPlugins: ["remark-frontmatter"],
+    rehypePlugins: ["rehype-slug", "rehype-highlight"],
   },
 });
 

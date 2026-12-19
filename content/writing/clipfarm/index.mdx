@@ -7,8 +7,6 @@ imagePosition: "center 70%"
 category: projects
 ---
 
-import { BlockMath, InlineMath } from '@/components/Math'
-
 Over the past school year (Sept -> April) I was a part of Western AI and with a group of 5 we made a video virality predictor. It takes a youtube short and tries to predict the number of views. 
 
 <a href="/assets/clipfarm/ClipFarm.pdf" target="_blank" rel="noopener noreferrer">Check out the report</a>
@@ -43,10 +41,7 @@ Seems simple but there are many nuances.
 ## Video
 This was probably the most interesting embedding to me.
 
-<figure>
-  <img src="/assets/clipfarm/videomae_architecture.jpeg" alt="VideoMAE architecture" style={{ width: "100%", borderRadius: 8 }} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>VideoMAE pre-training. Source <a href="https://huggingface.co/papers/2203.12602" target="_blank" rel="noopener noreferrer">original paper</a></figcaption>
-</figure>
+<Figure src="/assets/clipfarm/videomae_architecture.jpeg" alt="VideoMAE architecture">VideoMAE pre-training. Source <a href="https://huggingface.co/papers/2203.12602" target="_blank" rel="noopener noreferrer">original paper</a></Figure>
 
 Using a sampling rate of 16, it would take 16 evenly spaced frames from the video and pass them through a pretrained model called VideoMAE.
 
@@ -79,10 +74,8 @@ A brief overview:
   - find the directions of max variance in the data and project everything onto those axis.
   - smaller signals that don't represent too much variance are dropped
   - linear transformation of the data to a new coordinate system
-<figure>
-  <img src="/assets/clipfarm/pca_elbow.png" alt="PCA elbow plot" style={{ width: "50%", borderRadius: 8, display: "block", margin: "1rem auto" }} />
-  <figcaption style={{ textAlign: "center", fontSize: "0.75rem", marginTop: "0.4rem", opacity: 0.5 }}>Variance captured vs number of components</figcaption>
-</figure>
+
+<Figure src="/assets/clipfarm/pca_elbow.png" alt="PCA elbow plot" width="50%">Variance captured vs number of components</Figure>
 
 Above is a plot of the variance to number of components. Looking at the value of 50 around 86% of the variance was captured and after this point, the variance captured starts to plateau or components grew too large.
 
@@ -136,7 +129,7 @@ silhouettes[k] = silhouette_score(X, labels)
 best_k = max(silhouettes, key=lambda k: silhouettes[k])
 ```
 
-<img src="/assets/clipfarm/cluster.jpg" alt="cluster image" style={{ width: "50%", borderRadius: 8, display: "block", margin: "1rem auto" }} />
+<Figure src="/assets/clipfarm/cluster.jpg" alt="cluster image" width="50%" />
 
 # Cluster Interpretation
 After clustering, the videos are grouped. 

@@ -6,68 +6,35 @@ import Image from 'next/image';
 import { FadeIn } from '@/components/FadeIn';
 import type { NoteMetadata } from '@/lib/writing';
 
-const TABS = [
-  { label: 'all', value: 'all' },
-  { label: 'thoughts', value: 'thoughts' },
-  { label: 'projects', value: 'projects' },
-  { label: 'ai',value: 'ai' },
-];
+const TABS = ['all', 'thoughts', 'projects', 'ai'];
 
 function WritingCard({ note }: { note: NoteMetadata }) {
-  const hasImage = !!note.image;
+  // Text sits on the photo when there is one, so it stays white in both themes
+  const [title, description, date] = note.image
+    ? ['text-white', 'text-white/60', 'text-white/38']
+    : ['text-foreground', 'text-muted', 'text-subtle'];
 
   return (
     <Link
       href={`/writing/${note.slug}`}
-      className="writing-card relative block overflow-hidden rounded-[3px]"
-      style={{ background: hasImage ? '#0d0d0d' : 'var(--surface)' }}
+      className={`writing-card relative block overflow-hidden rounded-[3px] ${note.image ? 'bg-[#0d0d0d]' : 'bg-surface'}`}
     >
-      {hasImage && (
+      {note.image && (
         <Image
-          src={note.image!}
+          src={note.image}
           alt=""
           fill
           sizes="(max-width: 768px) 100vw, 42rem"
-          className="object-cover"
-          style={{ opacity: 0.82, objectPosition: note.imagePosition ?? 'center' }}
+          className="object-cover opacity-82"
+          style={{ objectPosition: note.imagePosition }}
         />
       )}
-
       <div className="absolute inset-0 flex flex-col p-5 md:p-6">
         <div className="flex-1 flex items-center">
-          <h2
-            className="text-sm md:text-[1.15rem] font-semibold leading-snug tracking-tight"
-            style={{ color: hasImage ? '#fff' : 'var(--foreground)' }}
-          >
-            {note.title}
-          </h2>
+          <h2 className={`text-sm md:text-[1.15rem] font-semibold leading-snug tracking-tight ${title}`}>{note.title}</h2>
         </div>
-        <div className="hidden md:block">
-          {note.description && (
-            <p
-              className="text-sm leading-relaxed"
-              style={{ color: hasImage ? 'rgba(255,255,255,0.6)' : 'var(--muted)' }}
-            >
-              {note.description}
-            </p>
-          )}
-          {note.date && (
-            <span
-              className="text-[0.8rem] mt-1 block"
-              style={{ color: hasImage ? 'rgba(255,255,255,0.38)' : 'var(--subtle)' }}
-            >
-              {note.date}
-            </span>
-          )}
-        </div>
-        {note.date && (
-          <span
-            className="md:hidden text-[0.8rem] mt-1 block"
-            style={{ color: hasImage ? 'rgba(255,255,255,0.38)' : 'var(--subtle)' }}
-          >
-            {note.date}
-          </span>
-        )}
+        {note.description && <p className={`hidden md:block text-sm leading-relaxed ${description}`}>{note.description}</p>}
+        {note.date && <span className={`text-[0.8rem] mt-1 block ${date}`}>{note.date}</span>}
       </div>
     </Link>
   );
@@ -84,19 +51,14 @@ export function WritingTabs({ notes }: { notes: NoteMetadata[] }) {
       <div className="flex gap-5 mb-6">
         {TABS.map((tab) => (
           <button
-            key={tab.value}
-            onClick={() => setActive(tab.value)}
-            className={`flex items-center text-sm cursor-pointer bg-transparent border-none p-0 ${active === tab.value ? 'text-foreground font-medium' : 'text-muted font-normal'}`}
+            key={tab}
+            onClick={() => setActive(tab)}
+            className={`flex items-center text-sm cursor-pointer ${active === tab ? 'text-foreground font-medium' : 'text-muted font-normal'}`}
           >
-            {active === tab.value && (
-              <img
-                src="/wiggly-dot.gif"
-                alt=""
-                className="wiggle-dot"
-                style={{ width: 10, height: 10, marginRight: 5, flexShrink: 0 }}
-              />
+            {active === tab && (
+              <Image src="/wiggly-dot.gif" alt="" width={10} height={10} unoptimized className="wiggle-dot size-2.5 mr-[5px] shrink-0" />
             )}
-            {tab.label}
+            {tab}
           </button>
         ))}
       </div>
