@@ -53,6 +53,14 @@ export default function Home() {
           />
 
           <ProjectCard
+            media="/projects/openpod.jpg"
+            title="OpenPod"
+            href="https://devpost.com/software/pod-81c6ei"
+            date="nov '26"
+            description={<>Local AI wildlife monitor that tracks animals and forecasts their populations, built on a Pi 5 with QNX RTOS. <strong>Won at Hack Western 26</strong></>}
+          />
+
+          <ProjectCard
             media="/projects/makeitshorts.mp4"
             title="Make It Shorts"
             href="/writing/makeitshorts"
