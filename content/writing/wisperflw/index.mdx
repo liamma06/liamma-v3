@@ -1,0 +1,44 @@
+---
+title: "Wisper flow: local from scratch-ish"
+date: "Sept 2026"
+description: "Optimizing a 0.6B Model on CPU"
+draft: true
+image: "/writing-header-images/JapanMirror.jpeg"
+imagePosition: "center 12.5%"
+---
+
+I was scrolling twitter a few weeks ago and came across a post on  [Superwhisper s1-mini](https://huggingface.co/superwhisper/s1-mini). It is a fine tuned model from Qwen3 and is a model by superwhisper to clean up raw text, after recording. like wisper flow. 
+
+I previously worked on marking my own neural network framework [nnframe](https://github.com/liamma06/nnframe) (WIP) and curious how the actually delivery happens after training. 
+
+So I decided to build it from scratch and see how fast I could make it with only CPU. 
+
+# The Model
+
+After training the weights are defined and set, so we need to load them in and run our inputs thourgh the weights in the right structure. 
+
+It had 28 transfomer blocks each with:
+- attention projection weight with Q have a shape of [1024, 2048] (16 heads x 128 head dimension) while K/V have [1024, 1024] (8 heads x 128 head dimension). You probably notice a difference I'll explain later (GQA)
+- QK-normalization weights too 
+- Input layer normalization and post attention normalization weights
+- MLP projection weights: gate_proj and up_proj (1024 -> 3072), and down_proj projecting back down (3072 -> 1024)
+
+# Inital Forward Pass 
+This mainly was following what the model architecture defined: 
+- normalize
+- project to QKV 
+- Qk-norm + RoPE (Rotary Position Embedding)
+- attention with GQA (Group Query Attention)
+- project back, add residual 
+- normalize
+- mlp (SwiGLU , Swish-Gated Linear Unit) , add residual
+- repeat 28 times since 28 blocks 
+- final normalize + project to get next token probabilites 
+
+For now I'll explain how it was implmented the *naive* way before going into what optimizations happened .
+
+## normalize (RMS)
+Before we do anything with the token is normalized and scaled so it is within a range. This is important 
+
+
+
